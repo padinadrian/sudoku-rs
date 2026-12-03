@@ -1,6 +1,7 @@
-//! Grid Widget class (v2)
+//! BigGrid Widget class
 
 use crate::app::ascii_art::ASCII_NUMBER_LOOKUP;
+use crate::app::cursor::Cursor;
 use crate::board::{Board, ROW_SIZE};
 use crate::number::Number;
 use crate::tile::Tile;
@@ -16,64 +17,46 @@ pub const TILES_PER_ROW: u16 = ROW_SIZE as u16;
 pub const TILE_WIDTH: u16 = 11;
 pub const TILE_HEIGHT: u16 = 5;
 
+/// Return either the char of the given number if the note
+/// for that number is set, otherwise return a space char.
+fn format_note(tile: &Tile, number: Number) -> char {
+    if tile.has_note(number) {
+        char::from(number)
+    } else {
+        ' '
+    }
+}
+
+/// Get the formatted string grid of which notes are set on
+/// this tile.
 fn format_notes(tile: &Tile) -> String {
     format!(
         "{} {} {}\n{} {} {}\n{} {} {}",
-        if tile.has_note(Number::One) { "1" } else { " " },
-        if tile.has_note(Number::Two) { "2" } else { " " },
-        if tile.has_note(Number::Three) {
-            "3"
-        } else {
-            " "
-        },
-        if tile.has_note(Number::Four) {
-            "4"
-        } else {
-            " "
-        },
-        if tile.has_note(Number::Five) {
-            "5"
-        } else {
-            " "
-        },
-        if tile.has_note(Number::Six) { "6" } else { " " },
-        if tile.has_note(Number::Seven) {
-            "7"
-        } else {
-            " "
-        },
-        if tile.has_note(Number::Eight) {
-            "8"
-        } else {
-            " "
-        },
-        if tile.has_note(Number::Nine) {
-            "9"
-        } else {
-            " "
-        },
+        format_note(tile, Number::One),
+        format_note(tile, Number::Two),
+        format_note(tile, Number::Three),
+        format_note(tile, Number::Four),
+        format_note(tile, Number::Five),
+        format_note(tile, Number::Six),
+        format_note(tile, Number::Seven),
+        format_note(tile, Number::Eight),
+        format_note(tile, Number::Nine)
     )
 }
 
-#[derive(Debug, Default)]
-pub struct Cursor {
-    pub x: usize,
-    pub y: usize,
-}
-
-pub struct Grid<'a> {
+pub struct BigGrid<'a> {
     board: &'a Board,
     cursor: &'a Cursor,
 }
 
-impl<'a> Grid<'a> {
-    /// Create a new Grid widget
+impl<'a> BigGrid<'a> {
+    /// Create a new BigGrid widget
     pub fn new(board: &'a Board, cursor: &'a Cursor) -> Self {
         Self { board, cursor }
     }
 }
 
-impl<'a> Widget for &Grid<'a> {
+impl<'a> Widget for &BigGrid<'a> {
     fn render(self, area: Rect, buf: &mut Buffer)
     where
         Self: Sized,

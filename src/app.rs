@@ -1,13 +1,15 @@
 //! cli app
 
 mod ascii_art;
-mod grid;
-mod grid2;
+mod big_grid;
+mod cursor;
+mod small_grid;
 
-use crate::board::Board;
+use crate::Board;
 use crate::number::Number;
+use big_grid::{BigGrid, TILE_HEIGHT, TILE_WIDTH, TILES_PER_ROW};
 use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
-use grid2::{Cursor, Grid, TILE_HEIGHT, TILE_WIDTH, TILES_PER_ROW};
+use cursor::Cursor;
 use ratatui::{
     DefaultTerminal, Frame,
     buffer::Buffer,
@@ -17,7 +19,9 @@ use ratatui::{
     text::Line,
     widgets::{Block, Paragraph, Widget},
 };
-use std::{io, path::PathBuf, vec};
+use small_grid::SmallGrid;
+use std::io;
+use std::path::PathBuf;
 
 const MIN_WINDOW_WIDTH: u16 = 56;
 const MIN_WINDOW_HEIGHT: u16 = 21;
@@ -32,6 +36,7 @@ pub struct App {
     solved: bool,
     exit: bool,
     notes_mode: bool,
+    small_grid: bool,
 }
 
 impl App {
@@ -53,6 +58,11 @@ impl App {
             self.handle_events()?;
         }
         Ok(())
+    }
+
+    /// Set the small grid flag.
+    pub fn small_grid(&mut self, small_grid: bool) {
+        self.small_grid = small_grid;
     }
 
     /// Render the app in the given window frame.
@@ -212,8 +222,13 @@ impl Widget for &App {
             ])
             .split(grid_area);
 
-        let grid = Grid::new(&self.board, &self.cursor);
-        grid.render(grid_layout[1], buf);
+        if self.small_grid {
+            let grid = SmallGrid::new(&self.board, &self.cursor);
+            grid.render(grid_layout[1], buf);
+        } else {
+            let grid = BigGrid::new(&self.board, &self.cursor);
+            grid.render(grid_layout[1], buf);
+        };
     }
 }
 

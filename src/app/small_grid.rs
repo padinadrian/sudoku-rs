@@ -1,5 +1,6 @@
-//! Grid Widget class
+//! SmallGrid Widget class
 
+use crate::app::cursor::Cursor;
 use crate::board::{Board, ROW_SIZE};
 use ratatui::{
     buffer::Buffer,
@@ -9,29 +10,22 @@ use ratatui::{
     widgets::{Block, Paragraph, Widget},
 };
 
-pub const TILES_PER_ROW: u16 = ROW_SIZE as u16;
 pub const TILE_WIDTH: u16 = 6;
 pub const TILE_HEIGHT: u16 = 3;
 
-#[derive(Debug, Default)]
-pub struct Cursor {
-    pub x: usize,
-    pub y: usize,
-}
-
-pub struct Grid<'a> {
+pub struct SmallGrid<'a> {
     board: &'a Board,
     cursor: &'a Cursor,
 }
 
-impl<'a> Grid<'a> {
-    /// Create a new Grid widget
+impl<'a> SmallGrid<'a> {
+    /// Create a new SmallGrid widget
     pub fn new(board: &'a Board, cursor: &'a Cursor) -> Self {
         Self { board, cursor }
     }
 }
 
-impl<'a> Widget for &Grid<'a> {
+impl<'a> Widget for &SmallGrid<'a> {
     fn render(self, area: Rect, buf: &mut Buffer)
     where
         Self: Sized,

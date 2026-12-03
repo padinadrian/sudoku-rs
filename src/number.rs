@@ -43,7 +43,13 @@ impl From<u8> for Number {
     fn from(value: u8) -> Self {
         assert!(value >= 1);
         assert!(value <= 9);
-        return ALL_NUMBERS[(value - 1) as usize];
+        ALL_NUMBERS[(value - 1) as usize]
+    }
+}
+
+impl From<Number> for char {
+    fn from(value: Number) -> Self {
+        char::from_digit(value as u32, 10).expect("Number out of range")
     }
 }
 

@@ -15,7 +15,13 @@ use sudoku::Board;
 #[derive(Debug, Subcommand)]
 enum Command {
     /// Play a game (not yet implemented).
-    Play { filename: Option<PathBuf> },
+    Play {
+        // Optional path to CSV file of game to play
+        filename: Option<PathBuf>,
+        // If used, the board is rendered in a smaller window (notes not available)
+        #[arg(short, long)]
+        small: bool,
+    },
 
     /// Solve an existing puzzle from file.
     Solve {
@@ -44,12 +50,13 @@ fn main() -> color_eyre::Result<()> {
 
     if let Some(command) = args.command {
         match command {
-            Command::Play { filename } => {
+            Command::Play { filename, small } => {
                 let mut app = if let Some(f) = filename {
                     sudoku::App::from_file(&f)?
                 } else {
                     sudoku::App::default()
                 };
+                app.small_grid(small);
                 let app_result = ratatui::run(|terminal| app.run(terminal));
                 ratatui::restore();
                 app_result?;
