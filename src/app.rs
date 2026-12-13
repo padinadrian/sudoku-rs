@@ -3,13 +3,14 @@
 mod ascii_art;
 mod big_grid;
 mod cursor;
+mod interactive_board;
 mod small_grid;
 
-use crate::Board;
 use crate::number::Number;
 use big_grid::{BigGrid, TILE_HEIGHT, TILE_WIDTH, TILES_PER_ROW};
 use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use cursor::Cursor;
+use interactive_board::InteractiveBoard;
 use ratatui::{
     DefaultTerminal, Frame,
     buffer::Buffer,
@@ -31,24 +32,35 @@ const GRID_HEIGHT: u16 = TILES_PER_ROW * TILE_HEIGHT;
 
 #[derive(Debug, Default)]
 pub struct App {
-    board: Board,
+    /// Holds the state of the sudoku board
+    board: InteractiveBoard,
+    /// Coordinates of the user's cursor on the board
     cursor: Cursor,
+    /// Set to true when the game is solved
     solved: bool,
+    /// Set to true when the game should exit
     exit: bool,
+    /// True if in note taking mode
     notes_mode: bool,
+    /// True if board should be rendered in small mode
     small_grid: bool,
 }
 
 impl App {
     /// Start a game from an existing game file.
     pub fn from_file(filename: &PathBuf) -> color_eyre::Result<Self> {
-        let board = Board::from_file(filename, true)?;
+        let board = InteractiveBoard::from_file(filename, true)?;
         let solved = board.is_solved();
         Ok(Self {
             board,
             solved,
             ..Default::default()
         })
+    }
+
+    /// Set the small grid flag.
+    pub fn small_grid(&mut self, small_grid: bool) {
+        self.small_grid = small_grid;
     }
 
     /// Run the terminal app until it is terminated.
@@ -58,11 +70,6 @@ impl App {
             self.handle_events()?;
         }
         Ok(())
-    }
-
-    /// Set the small grid flag.
-    pub fn small_grid(&mut self, small_grid: bool) {
-        self.small_grid = small_grid;
     }
 
     /// Render the app in the given window frame.
@@ -144,13 +151,10 @@ impl App {
         if self.solved {
             return;
         }
-        if self.notes_mode {
-            self.board
-                .get_tile_mut(self.cursor.x, self.cursor.y)
-                .clear_all_notes();
-        } else {
-            self.board.set(self.cursor.x, self.cursor.y, None);
-        }
+        self.board.set(self.cursor.x, self.cursor.y, None);
+        self.board
+            .get_tile_mut(self.cursor.x, self.cursor.y)
+            .clear_all_notes();
     }
 
     /// Change between notes and value modes.
@@ -223,10 +227,10 @@ impl Widget for &App {
             .split(grid_area);
 
         if self.small_grid {
-            let grid = SmallGrid::new(&self.board, &self.cursor);
+            let grid = SmallGrid::new(&self.board.board, &self.cursor, self.notes_mode);
             grid.render(grid_layout[1], buf);
         } else {
-            let grid = BigGrid::new(&self.board, &self.cursor);
+            let grid = BigGrid::new(&self.board.board, &self.cursor, self.notes_mode);
             grid.render(grid_layout[1], buf);
         };
     }

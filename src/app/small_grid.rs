@@ -16,12 +16,17 @@ pub const TILE_HEIGHT: u16 = 3;
 pub struct SmallGrid<'a> {
     board: &'a Board,
     cursor: &'a Cursor,
+    notes_mode: bool,
 }
 
 impl<'a> SmallGrid<'a> {
     /// Create a new SmallGrid widget
-    pub fn new(board: &'a Board, cursor: &'a Cursor) -> Self {
-        Self { board, cursor }
+    pub fn new(board: &'a Board, cursor: &'a Cursor, notes_mode: bool) -> Self {
+        Self {
+            board,
+            cursor,
+            notes_mode,
+        }
     }
 }
 
@@ -51,7 +56,12 @@ impl<'a> Widget for &SmallGrid<'a> {
                 style = style.bold();
             }
             if (row == self.cursor.y) || (col == self.cursor.x) {
-                style = style.bg(Color::Cyan);
+                let color = if self.notes_mode {
+                    Color::Cyan
+                } else {
+                    Color::Blue
+                };
+                style = style.bg(color);
             }
             if cursor_value.is_some() && cursor_value == tile.get_value() {
                 let mut mistake = false;
@@ -70,9 +80,9 @@ impl<'a> Widget for &SmallGrid<'a> {
                     }
                 }
                 if mistake {
-                    style = style.bg(Color::LightRed);
+                    style = style.bg(Color::Red);
                 } else {
-                    style = style.bg(Color::LightGreen);
+                    style = style.bg(Color::Green);
                 }
             }
 

@@ -47,12 +47,17 @@ fn format_notes(tile: &Tile) -> String {
 pub struct BigGrid<'a> {
     board: &'a Board,
     cursor: &'a Cursor,
+    notes_mode: bool,
 }
 
 impl<'a> BigGrid<'a> {
     /// Create a new BigGrid widget
-    pub fn new(board: &'a Board, cursor: &'a Cursor) -> Self {
-        Self { board, cursor }
+    pub fn new(board: &'a Board, cursor: &'a Cursor, notes_mode: bool) -> Self {
+        Self {
+            board,
+            cursor,
+            notes_mode,
+        }
     }
 }
 
@@ -82,7 +87,12 @@ impl<'a> Widget for &BigGrid<'a> {
                 style = style.bold();
             }
             if (row == self.cursor.y) || (col == self.cursor.x) {
-                style = style.bg(Color::Blue);
+                let color = if self.notes_mode {
+                    Color::Cyan
+                } else {
+                    Color::Blue
+                };
+                style = style.bg(color);
             }
             if cursor_value.is_some() && cursor_value == tile.get_value() {
                 let mut mistake = false;
@@ -101,7 +111,7 @@ impl<'a> Widget for &BigGrid<'a> {
                     }
                 }
                 if mistake {
-                    style = style.bg(Color::LightRed);
+                    style = style.bg(Color::Red);
                 } else {
                     style = style.bg(Color::Green);
                 }
