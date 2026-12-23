@@ -3,8 +3,9 @@
 //! Handles helpful actions like automatically clearing notes.
 
 use crate::Board;
-use crate::board::to_square_index;
-use crate::helpers::{clear_note_for_column, clear_note_for_row, clear_note_for_square};
+use crate::helpers::{
+    clear_note_for_column, clear_note_for_row, clear_note_for_square, to_square_index,
+};
 use crate::number::Number;
 use crate::tile::Tile;
 use std::path::PathBuf;

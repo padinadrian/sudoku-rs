@@ -5,9 +5,11 @@ mod obvious_triples;
 mod only_choice;
 mod sweeping_lines;
 
-use crate::board::{Board, ROW_SIZE, to_square_index};
+use crate::board::{Board, ROW_SIZE};
 use crate::debug::{print_board, print_notes};
-use crate::helpers::{clear_note_for_column, clear_note_for_row, clear_note_for_square};
+use crate::helpers::{
+    clear_note_for_column, clear_note_for_row, clear_note_for_square, to_square_index,
+};
 use crate::solve::sweeping_lines::check_sweeping_lines;
 use obvious_doubles::check_obvious_doubles;
 use obvious_triples::check_obvious_triples;

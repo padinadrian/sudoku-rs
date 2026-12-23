@@ -2,7 +2,8 @@
 
 use crate::app::ascii_art::ASCII_NUMBER_LOOKUP;
 use crate::app::cursor::Cursor;
-use crate::board::{Board, ROW_SIZE};
+use crate::board::{Board, ROW_SIZE, SquareIndexIter};
+use crate::helpers::to_square_index;
 use crate::number::Number;
 use crate::tile::Tile;
 use ratatui::{
@@ -115,6 +116,13 @@ impl<'a> Widget for &Grid<'a> {
                     }
                     for (i, t) in self.board.get_column(col).enumerate() {
                         if i != row && t.get_value() == cursor_value {
+                            mistake = true;
+                            break;
+                        }
+                    }
+                    let square = to_square_index(col, row);
+                    for (x, y) in SquareIndexIter::new(square) {
+                        if x != col && y != row && self.board.get_value(x, y) == cursor_value {
                             mistake = true;
                             break;
                         }
