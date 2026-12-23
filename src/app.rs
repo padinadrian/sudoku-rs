@@ -1,13 +1,15 @@
 //! cli app
 
 mod ascii_art;
-mod big_grid;
 mod cursor;
 mod interactive_board;
-mod small_grid;
+mod widgets;
 
+use crate::app::widgets::grid::{
+    BIG_TILE_HEIGHT, BIG_TILE_WIDTH, SMALL_TILE_HEIGHT, SMALL_TILE_WIDTH,
+};
+use crate::board::ROW_SIZE;
 use crate::number::Number;
-use big_grid::{BigGrid, TILE_HEIGHT, TILE_WIDTH, TILES_PER_ROW};
 use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use cursor::Cursor;
 use interactive_board::InteractiveBoard;
@@ -20,15 +22,32 @@ use ratatui::{
     text::Line,
     widgets::{Block, Paragraph, Widget},
 };
-use small_grid::SmallGrid;
 use std::io;
 use std::path::PathBuf;
+use widgets::grid::Grid;
 
 const MIN_WINDOW_WIDTH: u16 = 56;
 const MIN_WINDOW_HEIGHT: u16 = 21;
 
-const GRID_WIDTH: u16 = TILES_PER_ROW * TILE_WIDTH;
-const GRID_HEIGHT: u16 = TILES_PER_ROW * TILE_HEIGHT;
+const TILES_PER_ROW: u16 = ROW_SIZE as u16;
+
+/// Calculate grid width
+fn calc_grid_width(small_grid: bool) -> u16 {
+    if small_grid {
+        TILES_PER_ROW * SMALL_TILE_WIDTH
+    } else {
+        TILES_PER_ROW * BIG_TILE_WIDTH
+    }
+}
+
+/// Calculate grid height
+fn calc_grid_height(small_grid: bool) -> u16 {
+    if small_grid {
+        TILES_PER_ROW * SMALL_TILE_HEIGHT
+    } else {
+        TILES_PER_ROW * BIG_TILE_HEIGHT
+    }
+}
 
 #[derive(Debug, Default)]
 pub struct App {
@@ -212,27 +231,30 @@ impl Widget for &App {
             return;
         }
 
+        let grid_width = calc_grid_width(self.small_grid);
+        let grid_height = calc_grid_height(self.small_grid);
+
         let grid_area = area.centered(
-            Constraint::Length(GRID_WIDTH),
-            Constraint::Length(GRID_HEIGHT + 2),
+            Constraint::Length(grid_width),
+            Constraint::Length(grid_height + 2),
         );
 
         let grid_layout = Layout::default()
             .direction(Direction::Vertical)
             .constraints(vec![
                 Constraint::Length(1),
-                Constraint::Length(GRID_HEIGHT),
+                Constraint::Length(grid_height),
                 Constraint::Length(1),
             ])
             .split(grid_area);
 
-        if self.small_grid {
-            let grid = SmallGrid::new(&self.board.board, &self.cursor, self.notes_mode);
-            grid.render(grid_layout[1], buf);
-        } else {
-            let grid = BigGrid::new(&self.board.board, &self.cursor, self.notes_mode);
-            grid.render(grid_layout[1], buf);
-        };
+        let grid = Grid::new(
+            &self.board.board,
+            &self.cursor,
+            self.notes_mode,
+            self.small_grid,
+        );
+        grid.render(grid_layout[1], buf);
     }
 }
 
